@@ -179,7 +179,8 @@ ZunResult GameWindow::CreateGameWindow()
         return ZUN_ERROR;
     }
 
-    u32 flags = SDL_WINDOW_SHOWN | SDL_WINDOW_OPENGL;
+    // Removed OPENGL Flag
+    u32 flags = SDL_WINDOW_SHOWN;
     if (!g_Supervisor.cfg.windowed)
     {
         flags |= SDL_WINDOW_FULLSCREEN;

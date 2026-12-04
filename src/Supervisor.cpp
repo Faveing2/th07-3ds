@@ -44,10 +44,13 @@ u64 g_PerformanceCounter;
 
 void Supervisor::DebugPrint(const char *fmt, ...)
 {
-    va_list args;
-    va_start(args, fmt);
-    vprintf(fmt, args);
-    va_end(args);
+    // va_list args;
+    // va_start(args, fmt);
+    // vprintf(fmt, args);
+    // va_end(args);
+
+    printf(fmt);
+    SDL_Log(fmt);
 }
 
 void Supervisor::CheckTiming()
@@ -377,7 +380,7 @@ ZunResult Supervisor::SetupInput()
 ZunResult Supervisor::LoadGameData()
 {
     char verFile[128];
-    if (g_Pbg4Archive.Load("th07.dat"))
+    if (g_Pbg4Archive.Load("/th07/th07.dat"))
     {
         sprintf(verFile, "th07_%.4x%c.ver", 256, 98);
         g_Supervisor.versionData = (char *)FileSystem::OpenFile(verFile, 0);
@@ -495,6 +498,7 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     g_Supervisor.isInEnding = TRUE;
     if (!g_Supervisor.vsyncDisabled)
     {
+        printf("VSYNC CHECK\n");
         if (CheckVSync())
         {
             g_AnmManager->ReleaseSurface(0);
@@ -561,7 +565,7 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     // }
     else if (!g_Supervisor.cfg.preloadBgm)
     {
-        g_SoundPlayer.StartBGM("th07.dat");
+        g_SoundPlayer.StartBGM("/th06/th07.dat");
     }
     else
     {
@@ -873,7 +877,7 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
         g_Supervisor.cfg.version = 0x70002;
         g_Supervisor.cfg.padAxisX = 600;
         g_Supervisor.cfg.padAxisY = 600;
-        bgm2 = fopen("./thbgm.dat", "rb");
+        bgm2 = fopen("/th07/thbgm.dat", "rb");
         if (bgm2)
         {
             fread(bgm2Data, 16, 1, bgm2);
@@ -904,7 +908,7 @@ ZunResult Supervisor::LoadConfig(const char *configFilename)
         g_Supervisor.cfg = *(GameConfiguration *)configFile;
         free(configFile);
 
-        bgm = fopen("./thbgm.dat", "rb");
+        bgm = fopen("/th07/thbgm.dat", "rb");
         if (bgm)
         {
             fread(bgmData, 16, 1, bgm);

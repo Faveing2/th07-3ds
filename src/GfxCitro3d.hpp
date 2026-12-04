@@ -1,9 +1,43 @@
 #pragma once
 
 #include <citro3d.h>
+#include <tex3ds.h>
 
 #include "AnmManager.hpp"
 #include "ZunGraphics.hpp"
+#include <vector>
+#include <memory>
+
+#define FOG_TABLES 16
+
+struct Vertex3DS
+{
+    f32 x, y, z;
+    f32 u, v;
+    u8 r,g,b,a;
+};
+
+struct fogLut
+{
+    C3D_FogLut table;
+    f32 fogNear;
+    f32 fogFar;
+    f32 depthNear;
+    f32 depthFar;
+};
+
+struct Texture3ds
+{
+    std::vector<u32> texels; // ARGB8888 Not using this rn
+    C3D_Tex texObject;
+    i32 width, height;
+    PixelFormat format;
+    PixelDataType type;
+    std::vector<u8> data;
+    inline ZunColor GetPixel(i32 x, i32 y);
+
+    // Add a deconstructor to make sure that the vram allocation is removed
+};
 
 class GfxCitro3d : public ZunGraphics
 {
@@ -58,10 +92,77 @@ class GfxCitro3d : public ZunGraphics
     void DrawPrimitive(PrimitiveType type, i32 startVertex, i32 primitiveCount) override;
     void DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const void *vertexData,
                          i32 vertexStride) override;
+    void SetFullScreen(bool enable) override;
 
     void SwapBuffers() override;
 
   private:
+    std::vector<std::unique_ptr<Texture3ds>> textures3ds;
+    std::vector<u32> freeTextures3ds;
+
+    Texture3ds *boundTexture3ds = nullptr;
+
+    int uLoc_projection, uLoc_modelView, uLoc_textureMatrix;
+
+    DVLB_s* shader_dvlb;
+    shaderProgram_s program;
+    C3D_AttrInfo* attrInfo;
+    C3D_TexEnv* env;
+
+    u32 C3D_clearcolor = 0x00000000;
+    f32 C3D_cleardepth = 0xFFFFFF;
+
+    bool useTexCoord = false;
+    bool useDiffuse = false;
+
+    f32 depthNear3ds, depthFar3ds;
+    i32 viewport3ds[4];
+
+    fogLut fogLuts[FOG_TABLES];
+    i32 fogTableAppliedIdx = -1;
+    i32 fogLutIndex = 0;
+
+    f32 fogNear = 0;
+    f32 fogFar = 0;
+
+    bool use3d = false;
+    bool first_draw=true;
+
+    void *vertexData;
+    std::size_t vertexStride;
+    void *texCoordData;
+    std::size_t texCoordStride;
+    void *diffuseData;
+    std::size_t diffuseStride;
+
+    Vertex3DS* vertexBuffer;
+    C3D_BufInfo* vertexBufferInfo; 
+
+    u32 vertexWriteOffset;
+
+    C3D_Mtx modelViewMatrix;;
+    C3D_Mtx textureMatrixMatrix;
+    C3D_Mtx rotationMatrix;
+    C3D_Mtx projectionMatrix;
+    C3D_Mtx projectionMatrixLeft;
+    C3D_Mtx projectionMatrixRight;
+
+    f32 targetY = 0.0f;
+    f32 targetX = 0.0f;
+    f32 screenW = 0.0f;
+    f32 screenH = 0.0f;
+    f32 scalex = 0.5f;
+    f32 scaley = 0.5f;
+
+    bool fullscreen = true;
+    f32 screenOffset = 40.0f;
+    f32 resY = 400.0f;
+
+    C3D_RenderTarget* leftTarget;
+    C3D_RenderTarget* rightTarget;
+
+    std::size_t vertexCapacity;
+    i32 vertexCount;
     void Flush()
     {
         if (g_AnmManager && g_AnmManager->spritesToDraw != 0)

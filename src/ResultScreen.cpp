@@ -608,7 +608,7 @@ void ResultScreen::WriteScore()
         bytes++;
         remainingSize--;
     }
-    FileSystem::WriteDataToFile("score.dat", fileBuffer, sizeOfFile);
+    FileSystem::WriteDataToFile("/th07/score.dat", fileBuffer, sizeOfFile);
     free(fileBuffer);
 }
 

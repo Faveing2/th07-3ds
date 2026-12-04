@@ -1,6 +1,8 @@
 #include <SDL2/SDL.h>
 #include <cstdio>
 
+#include <3ds.h>
+
 // pull in gameerrorcontext::flush before anmmanager::releasesurfaces
 #include "AnmManager.hpp"
 #include "Chain.hpp"
@@ -14,6 +16,8 @@
 #include "Supervisor.hpp"
 #include "ZunResult.hpp"
 #include "dxutil.hpp"
+
+#define VERSION "v0.0.0"
 
 void AnmManager::TakeScreenshotIfRequested()
 {
@@ -35,19 +39,31 @@ int main(int argc, char *argv[])
 
     res = RENDER_RESULT_KEEP_RUNNING;
 
-    if (g_Supervisor.LoadConfig("th07.cfg") != ZUN_SUCCESS)
+    if (g_Supervisor.LoadConfig("/th07/th07.cfg") != ZUN_SUCCESS)
     {
         goto stop;
     }
 
+    g_Supervisor.vsyncDisabled = 1;
+
+    g_GameErrorContext.Log("Config loaded");
+
     GameWindow::ChecksumExecutable();
+
+    g_GameErrorContext.Log("Checksum Executable");
+
     g_GameWindow.frequency = SDL_GetPerformanceFrequency();
 
 start:
+
+    g_GameErrorContext.Log("Createing game Window");
+
     if (GameWindow::CreateGameWindow())
     {
         goto stop;
     }
+
+    g_GameErrorContext.Log("Window Created");
 
     if (GameWindow::InitInterface())
     {
@@ -164,7 +180,7 @@ stop:
         g_GameErrorContext.Log("再起動を要するオプションが変更されたので再起動します\n");
         goto start;
     }
-    FileSystem::WriteDataToFile("th07.cfg", &g_Supervisor.cfg, sizeof(GameConfiguration));
+    FileSystem::WriteDataToFile("/th07/th07.cfg", &g_Supervisor.cfg, sizeof(GameConfiguration));
     g_GameErrorContext.Flush();
     return 0;
 }

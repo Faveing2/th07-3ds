@@ -157,5 +157,6 @@ class ZunGraphics
     virtual void DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const void *vertexData,
                                  i32 vertexStride) = 0;
     virtual void SwapBuffers() = 0;
+    virtual void SetFullScreen(bool enable) = 0;
 };
 typedef ZunGraphics *(*GfxInit)();

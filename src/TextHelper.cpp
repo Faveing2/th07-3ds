@@ -211,7 +211,7 @@ ZunResult TextHelper::CreateTextBuffer()
         return ZUN_ERROR;
     }
 
-    g_Font = TTF_OpenFont("msgothic.ttc", 10);
+    g_Font = TTF_OpenFont("/th07/msgothic.ttc", 10);
     if (!g_Font)
     {
         g_GameErrorContext.Log("TTF_OpenFont fail : %s\n", TTF_GetError());
@@ -240,7 +240,7 @@ void TextHelper::RenderTextToTextureBold(i32 xPos, i32 yPos, i32 spriteWidth, i3
 
     if (!g_Font)
     {
-        g_Font = TTF_OpenFont("msgothic.ttc", 10);
+        g_Font = TTF_OpenFont("/th07/msgothic.ttc", 10);
         if (!g_Font)
         {
             g_GameErrorContext.Fatal("TTF_OpenFont fail : %s\n", TTF_GetError());

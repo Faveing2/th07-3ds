@@ -9,6 +9,84 @@
 #define ZUN_2PI ((f32)(ZUN_PI * 2.0f))
 #define ZUN_3PI ((f32)(ZUN_PI * 3.0f))
 
+#ifndef __has_builtin
+#define __has_builtin(name) 0
+#endif
+
+#if __cplusplus >= 202002L
+#include <bit>
+inline u32 BitCeil(u32 n)
+{
+    return std::bit_ceil(n);
+}
+inline u32 CountrZero(u32 n)
+{
+    return std::countr_zero(n);
+}
+inline u16 RotateLeft16(u16 n, u8 s)
+{
+    return std::rotl(n, s);
+}
+#else
+
+#if __has_builtin(__builtin_clz)
+inline u32 BitCeil(u32 n)
+{
+    // Check if n is a power of 2
+    if (((n - 1) & n) == 0)
+    {
+        return n;
+    }
+
+    u32 highestBit = 31 - __builtin_clz(n);
+
+    return 1 << (highestBit + 1);
+}
+#else
+// Shamelessly stolen from https://graphics.stanford.edu/%7Eseander/bithacks.html#RoundUpPowerOf2
+inline u32 BitCeil(u32 n)
+{
+    n--;
+    n |= n >> 1;
+    n |= n >> 2;
+    n |= n >> 4;
+    n |= n >> 8;
+    n |= n >> 16;
+    n++;
+
+    return n;
+}
+#endif
+
+#if __has_builtin(__builtin_ctz)
+inline u32 CountrZero(u32 n)
+{
+    return __builtin_ctz(n);
+}
+#else
+// https://graphics.stanford.edu/%7Eseander/bithacks.html#ZerosOnRightMultLookup
+inline u32 CountrZero(u32 n)
+{
+    static const int multiplyDeBruijnBitPosition[32] = {0,  1,  28, 2,  29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4,  8,
+                                                        31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6,  11, 5,  10, 9};
+
+    return multiplyDeBruijnBitPosition[((u32)((n & -n) * 0x077CB531U)) >> 27];
+}
+#endif
+
+#if __has_builtin(__builtin_rotateleft16)
+inline u16 RotateLeft16(u16 n, u8 s)
+{
+    return __builtin_rotateleft16(n, s);
+}
+#else
+inline u16 RotateLeft16(u16 n, u8 s)
+{
+    return (u32)n >> 16 - s | n << s;
+}
+#endif
+
+#endif
 inline void sincosf(f32 *outSin, f32 *outCos, f32 angle)
 {
     *outCos = cosf(angle);
