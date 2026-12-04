@@ -1,17 +1,16 @@
 #pragma once
 
-#include <GLES3/gl3.h>
-#include <SDL_video.h>
+#include <citro3d.h>
 
 #include "AnmManager.hpp"
 #include "ZunGraphics.hpp"
 
-class GlesGraphics : public ZunGraphics
+class GfxCitro3d : public ZunGraphics
 {
   public:
     static ZunGraphics *Init();
 
-    ~GlesGraphics() override
+    ~GfxCitro3d() override
     {
         Exit();
     }
@@ -63,60 +62,11 @@ class GlesGraphics : public ZunGraphics
     void SwapBuffers() override;
 
   private:
-    SDL_GLContext ctx;
-    u32 shaderProgram;
-    u32 vaos[3];
-    u32 vbo;
-    u8 alphaRef = 0;
-    TextureArg texArg = TEX_ARG_DIFFUSE;
-    ZunColor textureFactor = {0xFFFFFFFF};
-    ColorOp colorOpRgb = COLOR_OP_MODULATE;
-    ColorOp colorOpAlpha = COLOR_OP_MODULATE;
-
-    GLuint unitQuadVao = 0;
-    GLuint unitQuadVbo = 0;
-
-    ZunMatrix transforms[4];
-    ZunViewport viewport;
-    bool fogEnabled = false;
-    f32 fogNear = 0.0f;
-    f32 fogFar = 1.0f;
-    ZunColor fogColor = {0};
-    bool alphaTestEnabled = false;
-    bool depthMaskEnabled = true;
-
-    GLint u_Model, u_View, u_Proj, u_TextureMatrix;
-    GLint u_ScreenSpace, u_Viewport;
-    GLint u_UseTexture, u_Texture;
-    GLint u_ColorOpRgb, u_ColorOpAlpha, u_TexArg, u_TextureFactor;
-    GLint u_AlphaTest, u_AlphaRef;
-    GLint u_FogEnabled, u_FogColor, u_FogNear, u_FogFar;
-
-    u64 prevTicks = 0;
-
     void Flush()
     {
         if (g_AnmManager && g_AnmManager->spritesToDraw != 0)
         {
             g_AnmManager->Flush();
         }
-    }
-
-    static GLuint CompileShader(GLenum type, const char *source)
-    {
-        u32 shader = glCreateShader(type);
-        glShaderSource(shader, 1, &source, nullptr);
-        glCompileShader(shader);
-
-        GLint isCompiled = 0;
-        glGetShaderiv(shader, GL_COMPILE_STATUS, &isCompiled);
-        if (!isCompiled)
-        {
-            char log[512];
-            glGetShaderInfoLog(shader, 512, nullptr, log);
-            Supervisor::DebugPrint("shader compile error: %s\n", log);
-            return 0;
-        }
-        return shader;
     }
 };

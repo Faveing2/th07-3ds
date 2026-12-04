@@ -15,8 +15,9 @@
 #include "SoundPlayer.hpp"
 #include "Stage.hpp"
 #include "Supervisor.hpp"
-#include "graphics/Gles.hpp"
-#include "graphics/ZunGraphics.hpp"
+//#include "Gles.hpp"
+#include "GfxCitro3d.hpp"
+#include "ZunGraphics.hpp"
 
 GameWindow g_GameWindow;
 i32 g_FrameCount;
@@ -24,7 +25,8 @@ f64 g_LastFrameTime;
 u64 g_LastPerfCounter;
 
 static GfxInit g_RenderingBackends[] = {
-    GlesGraphics::Init,
+    //GlesGraphics::Init,
+    GfxCitro3d::Init,
 };
 
 void GameWindow::Present()

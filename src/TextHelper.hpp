@@ -4,7 +4,7 @@
 #include <SDL2/SDL_surface.h>
 
 #include "ZunResult.hpp"
-#include "graphics/ZunGraphics.hpp"
+#include "ZunGraphics.hpp"
 #include "inttypes.hpp"
 
 struct TextHelper

@@ -3,7 +3,7 @@
 #include "MidiOutput.hpp"
 #include "ZunBool.hpp"
 #include "ZunMath.hpp"
-#include "graphics/ZunGraphics.hpp"
+#include "ZunGraphics.hpp"
 #include "inttypes.hpp"
 #include <SDL2/SDL_gamecontroller.h>
 #include <chrono>

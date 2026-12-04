@@ -5,7 +5,7 @@
 
 #include "GameErrorContext.hpp"
 #include "Supervisor.hpp"
-#include "graphics/ZunGraphics.hpp"
+#include "ZunGraphics.hpp"
 #include "inttypes.hpp"
 
 static TTF_Font *g_Font = nullptr;

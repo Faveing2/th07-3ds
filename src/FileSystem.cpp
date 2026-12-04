@@ -4,7 +4,7 @@
 
 #include "GameErrorContext.hpp"
 #include "Supervisor.hpp"
-#include "pbg4/Pbg4Archive.hpp"
+#include "Pbg4Archive.hpp"
 
 u32 g_LastFileSize;
 

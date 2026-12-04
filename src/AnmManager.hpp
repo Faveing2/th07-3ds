@@ -8,7 +8,7 @@
 #include "ZunColor.hpp"
 #include "ZunMath.hpp"
 #include "ZunResult.hpp"
-#include "graphics/ZunGraphics.hpp"
+#include "ZunGraphics.hpp"
 
 #define GAME_WINDOW_WIDTH 640
 #define GAME_WINDOW_HEIGHT 480

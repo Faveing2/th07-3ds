@@ -4,7 +4,7 @@
 #include "GameManager.hpp"
 #include "Rng.hpp"
 #include "Supervisor.hpp"
-#include "graphics/ZunGraphics.hpp"
+#include "ZunGraphics.hpp"
 
 void ScreenEffect::Clear(ZunColor color)
 {

@@ -24,8 +24,8 @@
 #include "TextHelper.hpp"
 #include "ZunResult.hpp"
 #include "dxutil.hpp"
-#include "graphics/ZunGraphics.hpp"
-#include "pbg4/Pbg4Archive.hpp"
+#include "ZunGraphics.hpp"
+#include "Pbg4Archive.hpp"
 
 ControllerMapping g_ControllerMapping = {0, 1, 2, 4, -1, -1, -1, -1, 3};
 
@@ -548,24 +548,24 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
         return ZUN_ERROR;
     }
 
-    if (g_SoundPlayer.bgmSeekOffset == 0)
-    {
-        if (!g_Supervisor.cfg.preloadBgm)
-        {
-            g_SoundPlayer.StartBGM("thbgm.dat");
-        }
-        else
-        {
-            memcpy(g_SoundPlayer.bgmArchivePath, "thbgm.dat", 10);
-        }
-    }
+    // if (g_SoundPlayer.bgmSeekOffset == 0)
+    // {
+    //     if (!g_Supervisor.cfg.preloadBgm)
+    //     {
+    //         g_SoundPlayer.StartBGM("thbgm.dat");
+    //     }
+    //     else
+    //     {
+    //         memcpy(g_SoundPlayer.bgmArchivePath, "thbgm.dat", 10);
+    //     }
+    // }
     else if (!g_Supervisor.cfg.preloadBgm)
     {
         g_SoundPlayer.StartBGM("th07.dat");
     }
     else
     {
-        memcpy(g_SoundPlayer.bgmArchivePath, "th07.dat", 9);
+        //memcpy(g_SoundPlayer.bgmArchivePath, "th07.dat", 9);
     }
     scoreDat = ResultScreen::OpenScore("score.dat");
     memset(&g_GameManager.plst, 0, sizeof(g_GameManager.plst));

@@ -5,7 +5,7 @@
 #include "GameErrorContext.hpp"
 #include "ZunResult.hpp"
 #include "inttypes.hpp"
-#include "miniaudio.h"
+// #include "miniaudio.h"
 
 enum AudioOpcode
 {
@@ -85,10 +85,6 @@ struct SoundPlayerCommand
 
 struct ThBgmDataSource
 {
-    ma_data_source_base base;
-    ma_format format;
-    ma_uint32 channels;
-    ma_uint32 sampleRate;
     ThBgmFormat *pFmt;
     bool isMemory;
 
@@ -122,36 +118,36 @@ struct SoundPlayer
 
     void FadeOut(f32 duration)
     {
-        g_GameErrorContext.Log("%f\n", duration);
-        if (this->backgroundMusic)
-        {
-            ma_sound_set_fade_start_in_milliseconds(
-                this->backgroundMusic, -1, 0, duration * 1000.0f,
-                ma_engine_get_time_in_milliseconds(this->engine));
-        }
+        // g_GameErrorContext.Log("%f\n", duration);
+        // if (this->backgroundMusic)
+        // {
+        //     ma_sound_set_fade_start_in_milliseconds(
+        //         this->backgroundMusic, -1, 0, duration * 1000.0f,
+        //         ma_engine_get_time_in_milliseconds(this->engine));
+        // }
     }
 
-    ma_engine *engine;
-    ma_device *device;
-    ma_audio_buffer *duplicateSfxData[128];
-    ma_audio_buffer *sfxData[128];
-    void *sfxPCMData[128];
-    ma_uint64 sfxFrameCount[128];
-    ma_sound *soundBuffers[128];
-    i32 unusedSoundVolRelated[128];
-    i32 soundQueue[5];
-    ThBgmFormat *bgmPreloadFmtData[16];
-    u8 *bgmPreloadData[16];
-    u8 *bgmPreloadDataCursor[16];
-    u32 bgmPreloadAllocSizes[16];
-    i32 curBgmIdx;
-    ThBgmFormat *bgmFmtData;
-    SoundPlayerCommand commandQueue[MAX_SOUND_COMMANDS + 1];
-    char bgmFileNames[16][256];
-    char bgmArchivePath[256];
-    ThBgmDataSource *bgmDataSource;
-    ma_sound *backgroundMusic;
-    i32 bgmSeekOffset;
+    // ma_engine *engine;
+    // ma_device *device;
+    // ma_audio_buffer *duplicateSfxData[128];
+    // ma_audio_buffer *sfxData[128];
+    // void *sfxPCMData[128];
+    // ma_uint64 sfxFrameCount[128];
+    // ma_sound *soundBuffers[128];
+    // i32 unusedSoundVolRelated[128];
+    // i32 soundQueue[5];
+    // ThBgmFormat *bgmPreloadFmtData[16];
+    // u8 *bgmPreloadData[16];
+    // u8 *bgmPreloadDataCursor[16];
+    // u32 bgmPreloadAllocSizes[16];
+    // i32 curBgmIdx;
+    // ThBgmFormat *bgmFmtData;
+    // SoundPlayerCommand commandQueue[MAX_SOUND_COMMANDS + 1];
+    // char bgmFileNames[16][256];
+    // char bgmArchivePath[256];
+    // ThBgmDataSource *bgmDataSource;
+    // ma_sound *backgroundMusic;
+    //i32 bgmSeekOffset = 0;
 };
 
 extern SoundPlayer g_SoundPlayer;

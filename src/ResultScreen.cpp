@@ -15,7 +15,7 @@
 #include "SoundPlayer.hpp"
 #include "ZunResult.hpp"
 #include "dxutil.hpp"
-#include "pbg4/Lzss.hpp"
+#include "Lzss.hpp"
 
 static const f32 g_DifficultyWeightsList[] = {-30.0f, -10.0f, 20.0f, 30.0f, 30.0f};
 

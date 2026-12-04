@@ -14,7 +14,7 @@
 #include "Supervisor.hpp"
 #include "TextHelper.hpp"
 #include "ZunMath.hpp"
-#include "graphics/ZunGraphics.hpp"
+#include "ZunGraphics.hpp"
 #include "utils.hpp"
 
 AnmManager *g_AnmManager;
