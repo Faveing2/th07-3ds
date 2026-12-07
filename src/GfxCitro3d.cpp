@@ -41,7 +41,7 @@ ZunGraphics *GfxCitro3d::Init(){
     consoleInit(GFX_BOTTOM, &bottomScreen);
     consoleSelect(&bottomScreen);
 
-    printf("GfxCitro3d INIT");
+    printf("GfxCitro3d INIT\n");
 
     C3D_Init(0x150000);
 
@@ -102,7 +102,7 @@ ZunGraphics *GfxCitro3d::Init(){
 	C3D_TexEnvSrc(self->env, C3D_Both, GPU_TEXTURE0, GPU_CONSTANT, GPU_CONSTANT);
 	C3D_TexEnvFunc(self->env, C3D_Both, GPU_REPLACE);
 
-    self->SetFullScreen(true);
+    self->SetFullScreen(false);
     return self;
 }
 
@@ -680,8 +680,8 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
         case sizeof(VertexTex1DiffuseXyzrhw):
             useRhw = true;
             this->useScreenSpace = true;
-            Mtx_Identity(&this->projectionMatrix);
-            Mtx_OrthoTilt(&this->projectionMatrix, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, 1.0f, true);
+            memset(&projectionMatrix, 0, sizeof(projectionMatrix));
+            Mtx_OrthoTilt(&this->projectionMatrix, this->viewport3ds[0], this->viewport3ds[0] + this->viewport3ds[2], this->viewport3ds[1] + this->viewport3ds[3], this->viewport3ds[1], 0.0f, 1.0f, true);
             this->useTexCoord = true;
             break;
         case sizeof(VertexTex1DiffuseXyz):
@@ -692,8 +692,9 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
         case sizeof(VertexDiffuseXyzrhw):
             useRhw = true;
             this->useScreenSpace = true;
+            this->useTexCoord = false;
             Mtx_Identity(&this->projectionMatrix);
-            Mtx_OrthoTilt(&this->projectionMatrix, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, 1.0f, true);
+            Mtx_OrthoTilt(&this->projectionMatrix, this->viewport3ds[0], this->viewport3ds[1] + this->viewport3ds[3], this->viewport3ds[0] + this->viewport3ds[2], this->viewport3ds[1], 0.0f, 1.0f, true);            
             this->useTexCoord = false;
             break;
     }
@@ -752,6 +753,8 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
             this->vertexBuffer[firstVertex+i].a = 255; 
 
             //printf("(%f,%f,%f, %f, %f)\n", this->vertexBuffer[firstVertex+i].x,this->vertexBuffer[firstVertex+i].y,this->vertexBuffer[firstVertex+i].z, this->vertexBuffer[firstVertex+i].u, this->vertexBuffer[firstVertex+i].v);
+        }else{
+            return;
         }
     }
 

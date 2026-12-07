@@ -1872,7 +1872,7 @@ u32 MainMenu::OnUpdateSelectReplay()
                     break;
                 }
                 replayFile =
-                    (ReplayFile *)FileSystem::OpenFile(("./replay/" + filename).c_str(), 1);
+                    (ReplayFile *)FileSystem::OpenFile(("/th06/replay/" + filename).c_str(), 1);
                 if (!replayFile)
                 {
                     continue;
@@ -1881,7 +1881,7 @@ u32 MainMenu::OnUpdateSelectReplay()
                 if (replayFile)
                 {
                     this->replays[replayIdx] = *replayFile;
-                    sprintf(this->replayFilenames[replayIdx], "./replay/%s", filename.c_str());
+                    sprintf(this->replayFilenames[replayIdx], "/th06/replay/%s", filename.c_str());
                     sprintf(this->replayLabels[replayIdx], "User ");
                     ReplayManager::FreeReplay(replayFile);
                     replayIdx++;
@@ -2343,7 +2343,7 @@ ZunResult MainMenu::ActualAddedCallback()
     {
         g_GameManager.replay = 0;
     }
-    scoreDat = ResultScreen::OpenScore("score.dat");
+    scoreDat = ResultScreen::OpenScore("/th07/score.dat");
     ResultScreen::ParseClrd(scoreDat, g_GameManager.clrd);
     ResultScreen::ParsePscr(scoreDat, &g_GameManager.pscr[0][0][0]);
     ResultScreen::ParseCatk(scoreDat, g_GameManager.catk);

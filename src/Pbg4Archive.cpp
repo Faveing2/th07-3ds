@@ -52,7 +52,7 @@ bool Pbg4Archive::Load(const char *filename)
 
 void Pbg4Archive::Release()
 {
-    Supervisor::DebugPrint("info : %s close arcfile\n", this->filename);
+    //Supervisor::DebugPrint("info : %s close arcfile\n", this->filename);
     if (this->filename)
     {
         free(this->filename);

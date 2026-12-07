@@ -432,7 +432,7 @@ ZunResult ResultScreen::ParseScores()
             catk->highScorePerShot[j] = 0;
         }
     }
-    scoreDat = OpenScore("score.dat");
+    scoreDat = OpenScore("/th07/score.dat");
     if (!scoreDat)
     {
         g_GameErrorContext.Log("error : スコアファイルの読み取りに失敗しました\n");

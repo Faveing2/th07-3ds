@@ -15,6 +15,10 @@ u8 *FileSystem::OpenFile(const char *filepath, i32 isExternalResource)
     u32 fsize;
     const char *filename;
 
+    // if(!filepath){
+    //     printf("NULL PATH?\n");
+    // }
+
     if (!isExternalResource)
     {
         filename = strrchr(filepath, '\\');

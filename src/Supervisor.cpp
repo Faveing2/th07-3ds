@@ -49,7 +49,7 @@ void Supervisor::DebugPrint(const char *fmt, ...)
     // vprintf(fmt, args);
     // va_end(args);
 
-    printf(fmt);
+    //printf(fmt);
     SDL_Log(fmt);
 }
 
@@ -571,7 +571,7 @@ ZunResult Supervisor::AddedCallback(Supervisor *arg)
     {
         //memcpy(g_SoundPlayer.bgmArchivePath, "th07.dat", 9);
     }
-    scoreDat = ResultScreen::OpenScore("score.dat");
+    scoreDat = ResultScreen::OpenScore("/th07/score.dat");
     memset(&g_GameManager.plst, 0, sizeof(g_GameManager.plst));
     g_GameManager.plst.base.th7kLen2 = g_GameManager.plst.base.th7kLen = sizeof(Plst);
     g_GameManager.plst.base.magic = PLST_MAGIC;

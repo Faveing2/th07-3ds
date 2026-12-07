@@ -1365,7 +1365,7 @@ ZunResult ResultScreen::HandleReplaySaveKeyboard()
             std::filesystem::create_directory("replay");
             for (i = 0; i < ARRAY_SIZE_SIGNED(this->replays); i++)
             {
-                sprintf(replayPath, "./replay/th7_%.2d.rpy", i + 1);
+                sprintf(replayPath, "/th07/replay/th7_%.2d.rpy", i + 1);
                 replayFile = (ReplayFile *)FileSystem::OpenFile(replayPath, 1);
                 if (!replayFile)
                 {
@@ -2429,7 +2429,7 @@ ZunResult ResultScreen::AddedCallback(ResultScreen *arg)
         }
     }
     arg->prevCursor = 0;
-    arg->scoreDat = OpenScore("score.dat");
+    arg->scoreDat = OpenScore("/th07/score.dat");
     for (i = 0; i < DIFF_COUNT; i++)
     {
         for (j = 0; j < SHOT_COUNT; j++)
