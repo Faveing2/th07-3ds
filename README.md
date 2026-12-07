@@ -1,4 +1,9 @@
-# th07
+# th07-3ds
+
+This project is a port of 東方妖々夢　～ Perfect Cherry Blossom 1.00b by Team Shanghai Alice to the 3ds using Citro3d and SDL2. Currently very much indev.
+
+Below is the original README.MD for reference.
+---
 
 A cross-platform port of 東方妖々夢　～ Perfect Cherry Blossom 1.00b by Team Shanghai Alice using SDL2 and OpenGL ES.
 
