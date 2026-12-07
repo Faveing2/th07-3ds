@@ -396,6 +396,11 @@ struct AnmManager
     i32 screenshotDstTop;
     i32 screenshotDstWidth;
     i32 screenshotDstHeight;
+
+    u8* previous_pixel;
+    GfxTextureHandle prev_texture_handel;
+    i32 prev_surface_idx = -1;
+
 };
 
 extern AnmManager *g_AnmManager;

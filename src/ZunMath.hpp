@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <cstring>
+#include <Citro3d.h>
 
 #include "inttypes.hpp"
 
@@ -387,6 +388,31 @@ struct ZunMatrix
     void PerspectiveFovLH(f32 fovy, f32 aspect, f32 zn, f32 zf)
     {
         Identity();
+
+        // C3D_Mtx picoPerspectiveMatrix;
+        // std::memset(picoPerspectiveMatrix.m, 0, sizeof(picoPerspectiveMatrix.m));
+
+        // Mtx_Persp(&picoPerspectiveMatrix, (float)fovy, (float)aspect, (float)zn, (float)zf, true);
+
+        // m[0][0] = picoPerspectiveMatrix.r[0].x;
+        // m[0][1] = picoPerspectiveMatrix.r[1].x;
+        // m[0][2] = picoPerspectiveMatrix.r[2].x; 
+        // m[0][3] = picoPerspectiveMatrix.r[3].x;
+
+        // m[1][0] = picoPerspectiveMatrix.r[0].y;
+        // m[1][1] = picoPerspectiveMatrix.r[1].y;
+        // m[1][2] = picoPerspectiveMatrix.r[2].y;
+        // m[1][3] = picoPerspectiveMatrix.r[3].y;
+
+        // m[2][0] = picoPerspectiveMatrix.r[0].z;
+        // m[2][1] = picoPerspectiveMatrix.r[1].z;
+        // m[2][2] = picoPerspectiveMatrix.r[2].z;
+        // m[2][3] = picoPerspectiveMatrix.r[3].z;
+
+        // m[3][0] = picoPerspectiveMatrix.r[0].w;
+        // m[3][1] = picoPerspectiveMatrix.r[1].w;
+        // m[3][2] = picoPerspectiveMatrix.r[2].w;
+        // m[3][3] = picoPerspectiveMatrix.r[3].w;
 
         f32 yScale = 1.0f / tanf(fovy * 0.5f);
         f32 xScale = yScale / aspect;

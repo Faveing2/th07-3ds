@@ -102,7 +102,7 @@ class GfxCitro3d : public ZunGraphics
 
     Texture3ds *boundTexture3ds = nullptr;
 
-    int uLoc_projection, uLoc_modelView, uLoc_textureMatrix;
+    int uLoc_projection, uLoc_modelView, uLoc_textureMatrix, uLoc_viewMatrix, uLoc_isScreenSpace;
 
     DVLB_s* shader_dvlb;
     shaderProgram_s program;
@@ -113,6 +113,7 @@ class GfxCitro3d : public ZunGraphics
     f32 C3D_cleardepth = 0xFFFFFF;
 
     bool useTexCoord = false;
+    bool useScreenSpace = false;
     bool useDiffuse = false;
 
     f32 depthNear3ds, depthFar3ds;
@@ -140,7 +141,8 @@ class GfxCitro3d : public ZunGraphics
 
     u32 vertexWriteOffset;
 
-    C3D_Mtx modelViewMatrix;;
+    C3D_Mtx modelMatrix;
+    C3D_Mtx viewMatrix;
     C3D_Mtx textureMatrixMatrix;
     C3D_Mtx rotationMatrix;
     C3D_Mtx projectionMatrix;

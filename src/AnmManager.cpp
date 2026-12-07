@@ -2155,10 +2155,31 @@ void AnmManager::CopySurfaceToBackBuffer(i32 surfaceIdx, i32 left, i32 top, i32 
 
     SDL_Surface *surf = this->surfacesBis[surfaceIdx];
 
-    GfxTextureHandle tex = g_Supervisor.gfxDevice->CreateTexture();
-    g_Supervisor.gfxDevice->BindTexture(tex);
-    g_Supervisor.gfxDevice->SetTextureImage(surf->w, surf->h, PIXEL_RGBA, PIXEL_UNSIGNED_BYTE,
-                                            surf->pixels);
+    u8* new_pixel = static_cast<u8*>(surf->pixels)+ y * surf->pitch + x * surf->format->BytesPerPixel;
+
+    if(this->previous_pixel == NULL){
+        this->previous_pixel = 0;
+    }
+
+    if(this->previous_pixel != new_pixel){
+        if(this->prev_texture_handel != NULL){
+            g_Supervisor.gfxDevice->DeleteTexture(this->prev_texture_handel);
+        }
+        GfxTextureHandle tex = g_Supervisor.gfxDevice->CreateTexture();
+        this->prev_texture_handel = tex;
+        g_Supervisor.gfxDevice->BindTexture(tex);
+        g_Supervisor.gfxDevice->SetTextureImage(surf->w, surf->h, PIXEL_RGBA, PIXEL_UNSIGNED_BYTE,surf->pixels);
+
+        this->previous_pixel = new_pixel;
+                
+    }else{
+        g_Supervisor.gfxDevice->BindTexture(this->prev_texture_handel);
+    }
+
+    // GfxTextureHandle tex = g_Supervisor.gfxDevice->CreateTexture();
+    // g_Supervisor.gfxDevice->BindTexture(tex);
+    // g_Supervisor.gfxDevice->SetTextureImage(surf->w, surf->h, PIXEL_RGBA, PIXEL_UNSIGNED_BYTE,
+    //                                         surf->pixels);
 
     VertexTex1DiffuseXyzrhw vertices[4];
     f32 width = (f32)this->surfaceSourceInfo[surfaceIdx].width;
@@ -2191,7 +2212,7 @@ void AnmManager::CopySurfaceToBackBuffer(i32 surfaceIdx, i32 left, i32 top, i32 
     g_Supervisor.gfxDevice->DrawPrimitiveUP(PRIM_TRIANGLE_STRIP, 2, vertices,
                                             sizeof(VertexTex1DiffuseXyzrhw));
     g_Supervisor.gfxDevice->Enable(CAPS_ALPHA_TEST);
-    g_Supervisor.gfxDevice->DeleteTexture(tex);
+    //g_Supervisor.gfxDevice->DeleteTexture(tex);
 }
 
 void AnmManager::DrawEndingRect(i32 surfaceIdx, i32 rectX, i32 rectY, i32 rectLeft, i32 rectTop,

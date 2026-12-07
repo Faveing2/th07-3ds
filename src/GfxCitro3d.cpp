@@ -57,12 +57,16 @@ ZunGraphics *GfxCitro3d::Init(){
     C3D_DepthTest(false, GPU_ALWAYS, GPU_WRITE_COLOR);
 
     self->uLoc_projection = shaderInstanceGetUniformLocation(self->program.vertexShader, "projection");
-    self->uLoc_modelView = shaderInstanceGetUniformLocation(self->program.vertexShader, "modelView");
+    self->uLoc_modelView = shaderInstanceGetUniformLocation(self->program.vertexShader, "modelMatrix");
     self->uLoc_textureMatrix = shaderInstanceGetUniformLocation(self->program.vertexShader, "textureMatrix");
+    self->uLoc_viewMatrix = shaderInstanceGetUniformLocation(self->program.vertexShader, "viewMatrix");
+    self->uLoc_isScreenSpace = shaderInstanceGetUniformLocation(self->program.vertexShader, "isScreenSpace");
 
     Mtx_Identity(&self->projectionMatrix);
     Mtx_Identity(&self->textureMatrixMatrix);
-    Mtx_Identity(&self->modelViewMatrix);
+    Mtx_Identity(&self->modelMatrix);
+    Mtx_Identity(&self->viewMatrix);
+
 
     self->attrInfo = C3D_GetAttrInfo();
     AttrInfo_Init(self->attrInfo);
@@ -98,7 +102,7 @@ ZunGraphics *GfxCitro3d::Init(){
 	C3D_TexEnvSrc(self->env, C3D_Both, GPU_TEXTURE0, GPU_CONSTANT, GPU_CONSTANT);
 	C3D_TexEnvFunc(self->env, C3D_Both, GPU_REPLACE);
 
-    self->SetFullScreen(false);
+    self->SetFullScreen(true);
     return self;
 }
 
@@ -166,19 +170,19 @@ void GfxCitro3d::SetTransformMatrix(TransformMatrix type, const ZunMatrix &matri
     case MATRIX_MODEL:
         for (int i = 0; i < 4; i++)
         {
-            this->modelViewMatrix.r[i].x = matrix.m[0][i];
-            this->modelViewMatrix.r[i].y = matrix.m[1][i];
-            this->modelViewMatrix.r[i].z = matrix.m[2][i];
-            this->modelViewMatrix.r[i].w = matrix.m[3][i];
+            this->modelMatrix.r[i].x = matrix.m[0][i];
+            this->modelMatrix.r[i].y = matrix.m[1][i];
+            this->modelMatrix.r[i].z = matrix.m[2][i];
+            this->modelMatrix.r[i].w = matrix.m[3][i];
         }
         break;
     case MATRIX_VIEW:
         for (int i = 0; i < 4; i++)
         {
-            this->modelViewMatrix.r[i].x = matrix.m[0][i];
-            this->modelViewMatrix.r[i].y = matrix.m[1][i];
-            this->modelViewMatrix.r[i].z = matrix.m[2][i];
-            this->modelViewMatrix.r[i].w = matrix.m[3][i];
+            this->viewMatrix.r[i].x = matrix.m[0][i];
+            this->viewMatrix.r[i].y = matrix.m[1][i];
+            this->viewMatrix.r[i].z = matrix.m[2][i];
+            this->viewMatrix.r[i].w = matrix.m[3][i];
         }
         break;
     case MATRIX_PROJECTION:
@@ -358,23 +362,47 @@ void GfxCitro3d::Clear(u32 clearBits){
     C3D_RenderTargetClear(this->leftTarget,(C3D_ClearBits)clearBits, this->C3D_clearcolor,this->C3D_cleardepth);
 }
 
-GfxTextureHandle GfxCitro3d::CreateTexture(){
-    std::unique_ptr<Texture3ds> texture = std::unique_ptr<Texture3ds>(new Texture3ds());
+// GfxTextureHandle GfxCitro3d::CreateTexture(){
+//     std::unique_ptr<Texture3ds> texture = std::unique_ptr<Texture3ds>(new Texture3ds());
+
+//     u32 id;
+//     if (!this->freeTextures3ds.empty())
+//     {
+//         id = this->freeTextures3ds.back();
+//         this->freeTextures3ds.pop_back();
+//         this->textures3ds[id] = std::move(texture);
+//     }
+//     else
+//     {
+//         id = this->textures3ds.size();
+//         this->textures3ds.push_back(std::move(texture));
+//     }
+
+//     printf("Creating texture %i\n", id);
+
+//     return {id};
+// }
+
+GfxTextureHandle GfxCitro3d::CreateTexture()
+{
+    if (this->textures3ds.empty())
+        this->textures3ds.emplace_back(nullptr);
+
+    std::unique_ptr<Texture3ds> texture =
+        std::make_unique<Texture3ds>();
 
     u32 id;
-    if (!this->freeTextures3ds.empty())
-    {
+
+    if (!this->freeTextures3ds.empty()) {
         id = this->freeTextures3ds.back();
         this->freeTextures3ds.pop_back();
         this->textures3ds[id] = std::move(texture);
-    }
-    else
-    {
-        id = this->textures3ds.size();
+    } else {
+        id = static_cast<u32>(this->textures3ds.size());
         this->textures3ds.push_back(std::move(texture));
     }
 
-    return {id};
+    return GfxTextureHandle(id);
 }
 
 void GfxCitro3d::BindTexture(GfxTextureHandle handle){
@@ -570,6 +598,8 @@ void GfxCitro3d::SetTextureImage(u32 width, u32 height, PixelFormat fmt, PixelDa
             textureFormat
         );
 
+        printf("Uploading texture\n");
+
         C3D_TexDelete(&this->boundTexture3ds->texObject);
 
         C3D_TexInitMipmap(&this->boundTexture3ds->texObject, paddedwidth, paddedheight, textureFormat);
@@ -597,12 +627,12 @@ void GfxCitro3d::DrawPrimitive(PrimitiveType type, i32 startVertex, i32 primitiv
 
 void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const void *vertexData, i32 vertexStride){
     //printf("DRAW\n");
-    
-    Mtx_Identity(&this->projectionMatrix);
-    Mtx_Identity(&this->modelViewMatrix);
-    Mtx_Identity(&this->textureMatrixMatrix);
 
-    Mtx_OrthoTilt(&this->projectionMatrix, 0.0f, 400.0f, 240.0f/this->scaley, 0.0f, 0.0f, 1.0f, true);
+    // Mtx_Identity(&this->modelMatrix);
+    // Mtx_Identity(&this->viewMatrix);
+    // Mtx_Identity(&this->textureMatrixMatrix);
+
+    //Mtx_OrthoTilt(&this->projectionMatrix, 0.0f, 400.0f, 240.0f/this->scaley, 0.0f, 0.0f, 1.0f, true);
 
     C3D_SetBufInfo(this->vertexBufferInfo);
     C3D_SetAttrInfo(this->attrInfo);
@@ -624,7 +654,8 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
         //printf("TRIANGE STRIP\n");
         break;
     case PRIM_TRIANGLE_FAN:
-        return;
+        C3DPrim = GPU_TRIANGLE_FAN;
+        count = primitiveCount + 2;
         break;
     }
 
@@ -642,18 +673,27 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
         GPU_REPLACE
     );
 
+    C3D_TexBind(0, &this->boundTexture3ds->texObject);
+
     C3D_DirtyTexEnv(this->env);
     switch(vertexStride){
         case sizeof(VertexTex1DiffuseXyzrhw):
             useRhw = true;
+            this->useScreenSpace = true;
+            Mtx_Identity(&this->projectionMatrix);
+            Mtx_OrthoTilt(&this->projectionMatrix, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, 1.0f, true);
             this->useTexCoord = true;
             break;
         case sizeof(VertexTex1DiffuseXyz):
             useRhw = false;
+            this->useScreenSpace = false;
             this->useTexCoord = true;
             break;
         case sizeof(VertexDiffuseXyzrhw):
             useRhw = true;
+            this->useScreenSpace = true;
+            Mtx_Identity(&this->projectionMatrix);
+            Mtx_OrthoTilt(&this->projectionMatrix, 0.0f, 640.0f, 480.0f, 0.0f, 0.0f, 1.0f, true);
             this->useTexCoord = false;
             break;
     }
@@ -720,8 +760,10 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
     C3D_FrameDrawOn(this->leftTarget);  
     C3D_SetViewport(this->targetX,this->targetY,this->screenH,this->screenW);
     C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,this->uLoc_projection,&this->projectionMatrix);
-    C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,this->uLoc_modelView,&this->modelViewMatrix);
+    C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,this->uLoc_modelView,&this->modelMatrix);
+    C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,this->uLoc_viewMatrix,&this->viewMatrix);
     C3D_FVUnifMtx4x4(GPU_VERTEX_SHADER,this->uLoc_textureMatrix,&this->textureMatrixMatrix);
+    C3D_BoolUnifSet(GPU_VERTEX_SHADER,this->uLoc_isScreenSpace,this->useScreenSpace);
     C3D_DrawArrays(C3DPrim, firstVertex, count);
 }
 
