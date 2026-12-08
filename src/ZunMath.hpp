@@ -392,7 +392,7 @@ struct ZunMatrix
         // C3D_Mtx picoPerspectiveMatrix;
         // std::memset(picoPerspectiveMatrix.m, 0, sizeof(picoPerspectiveMatrix.m));
 
-        // Mtx_Persp(&picoPerspectiveMatrix, (float)fovy, (float)aspect, (float)zn, (float)zf, true);
+        // Mtx_PerspTilt(&picoPerspectiveMatrix, (float)fovy, (float)aspect, (float)zn, (float)zf, false);
 
         // m[0][0] = picoPerspectiveMatrix.r[0].x;
         // m[0][1] = picoPerspectiveMatrix.r[1].x;

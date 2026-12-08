@@ -52,6 +52,32 @@ struct VertexTex1DiffuseXyzrhw
 
 extern VertexTex1DiffuseXyzrhw g_QuadVertices[4];
 
+static_assert(std::is_standard_layout_v<VertexDiffuseXyzrhw>);
+static_assert(std::is_standard_layout_v<VertexTex1DiffuseXyz>);
+static_assert(std::is_standard_layout_v<VertexTex1Xyzrhw>);
+static_assert(std::is_standard_layout_v<VertexTex1DiffuseXyzrhw>);
+
+static_assert(offsetof(VertexDiffuseXyzrhw, pos) == 0);
+static_assert(offsetof(VertexDiffuseXyzrhw, w) == 12);
+static_assert(offsetof(VertexDiffuseXyzrhw, diffuse) == 16);
+static_assert(sizeof(VertexDiffuseXyzrhw) == 20);
+
+static_assert(offsetof(VertexTex1DiffuseXyz, pos) == 0);
+static_assert(offsetof(VertexTex1DiffuseXyz, diffuse) == 12);
+static_assert(offsetof(VertexTex1DiffuseXyz, textureUV) == 16);
+static_assert(sizeof(VertexTex1DiffuseXyz) == 24);
+
+static_assert(offsetof(VertexTex1Xyzrhw, pos) == 0);
+static_assert(offsetof(VertexTex1Xyzrhw, w) == 12);
+static_assert(offsetof(VertexTex1Xyzrhw, textureUV) == 16);
+static_assert(sizeof(VertexTex1Xyzrhw) == 24);
+
+static_assert(offsetof(VertexTex1DiffuseXyzrhw, pos) == 0);
+static_assert(offsetof(VertexTex1DiffuseXyzrhw, w) == 12);
+static_assert(offsetof(VertexTex1DiffuseXyzrhw, diffuse) == 16);
+static_assert(offsetof(VertexTex1DiffuseXyzrhw, textureUV) == 20);
+static_assert(sizeof(VertexTex1DiffuseXyzrhw) == 28);
+
 struct RenderVertexInfo
 {
     ZunVec3 pos;

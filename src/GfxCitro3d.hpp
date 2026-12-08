@@ -12,10 +12,15 @@
 
 struct Vertex3DS
 {
-    f32 x, y, z;
+    f32 x, y, z, w;
     f32 u, v;
     u8 r,g,b,a;
 };
+
+static_assert(sizeof(Vertex3DS) == 28);
+static_assert(offsetof(Vertex3DS, x) == 0);
+static_assert(offsetof(Vertex3DS, u) == 16);
+static_assert(offsetof(Vertex3DS, r) == 24);
 
 struct fogLut
 {
@@ -155,6 +160,10 @@ class GfxCitro3d : public ZunGraphics
     f32 screenH = 0.0f;
     f32 scalex = 0.5f;
     f32 scaley = 0.5f;
+
+    GPU_TEVSRC TexSrc;
+    GPU_COMBINEFUNC alphaFunc;
+    GPU_COMBINEFUNC colorFunc;
 
     bool fullscreen = true;
     f32 screenOffset = 40.0f;

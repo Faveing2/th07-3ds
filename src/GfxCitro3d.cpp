@@ -70,12 +70,63 @@ ZunGraphics *GfxCitro3d::Init(){
 
     self->attrInfo = C3D_GetAttrInfo();
     AttrInfo_Init(self->attrInfo);
-    AttrInfo_AddLoader(self->attrInfo, POSITION_ATTRIBUTE_INDEX, GPU_FLOAT, 3); //v0 position
+    AttrInfo_AddLoader(self->attrInfo, POSITION_ATTRIBUTE_INDEX, GPU_FLOAT, 4); //v0 position
     AttrInfo_AddLoader(self->attrInfo, TEX_CORDS_ATTRIBUTE_INDEX, GPU_FLOAT, 2); //v1 texCords
     AttrInfo_AddLoader(self->attrInfo, DIFFUSE_ATTRIBUTE_INDEX, GPU_UNSIGNED_BYTE, 4); // diffuse
 
 	self->env = C3D_GetTexEnv(0);
 	C3D_TexEnvInit(self->env);
+
+    //     // OpenGL GL_TEXTURE_ENV_MODE = GL_COMBINE
+    // // Explicitly select the equivalent of source 0.
+    // GPU_TEVSRC source1;
+
+    // source1 = GPU_PRIMARY_COLOR;
+
+    // // GL_SRC0_ALPHA = texture alpha
+    // // GL_SRC1_ALPHA = constant or primary color alpha
+    // C3D_TexEnvSrc(
+    //     self->env,
+    //     C3D_Alpha,
+    //     GPU_TEXTURE0,
+    //     source1,
+    //     GPU_PRIMARY_COLOR
+    // );
+
+    // // GL_OPERAND0_ALPHA = GL_SRC_ALPHA
+    // // GL_OPERAND1_ALPHA = GL_SRC_ALPHA
+    // C3D_TexEnvOpAlpha(
+    //     self->env,
+    //     GPU_TEVOP_A_SRC_ALPHA,
+    //     GPU_TEVOP_A_SRC_ALPHA,
+    //     GPU_TEVOP_A_SRC_ALPHA
+    // );
+
+    // u8 alpha_test_ref = 4;
+    // C3D_AlphaTest(true, GPU_GEQUAL, alpha_test_ref);
+
+    // C3D_TexEnvFunc(self->env, C3D_Alpha, GPU_REPLACE);
+
+    // // GL_SRC0_RGB = texture color
+    // // GL_SRC1_RGB = constant or primary color
+    // C3D_TexEnvSrc(
+    //     self->env,
+    //     C3D_RGB,
+    //     GPU_TEXTURE0,
+    //     source1,
+    //     GPU_PRIMARY_COLOR
+    // );
+
+    // // GL_OPERAND0_RGB = GL_SRC_COLOR
+    // // GL_OPERAND1_RGB = GL_SRC_COLOR
+    // C3D_TexEnvOpRgb(
+    //     self->env,
+    //     GPU_TEVOP_RGB_SRC_COLOR,
+    //     GPU_TEVOP_RGB_SRC_COLOR,
+    //     GPU_TEVOP_RGB_SRC_COLOR
+    // );
+
+    // C3D_TexEnvFunc(self->env, C3D_RGB, GPU_REPLACE);
 
     C3D_CullFace(GPU_CULL_NONE);
 
@@ -99,8 +150,11 @@ ZunGraphics *GfxCitro3d::Init(){
 	BufInfo_Init(self->vertexBufferInfo);
 	BufInfo_Add(self->vertexBufferInfo, self->vertexBuffer, sizeof(Vertex3DS), 3, 0x210);
 
-	C3D_TexEnvSrc(self->env, C3D_Both, GPU_TEXTURE0, GPU_CONSTANT, GPU_CONSTANT);
-	C3D_TexEnvFunc(self->env, C3D_Both, GPU_REPLACE);
+    C3D_SetBufInfo(self->vertexBufferInfo);
+    C3D_SetAttrInfo(self->attrInfo);
+
+	// C3D_TexEnvSrc(self->env, C3D_Both, GPU_TEXTURE0, GPU_CONSTANT, GPU_CONSTANT);
+	// C3D_TexEnvFunc(self->env, C3D_Both, GPU_REPLACE);
 
     self->SetFullScreen(false);
     return self;
@@ -128,19 +182,16 @@ void GfxCitro3d::SetFogRange(f32 nearPlane, f32 farPlane){
 }
 
 void GfxCitro3d::SetColorOp(TextureOpComponent component, ColorOp op){
-    // const GPU_COMBINEFUNC opEnums[3] {GPU_MODULATE, GPU_ADD, GPU_REPLACE};
+    const GPU_COMBINEFUNC opEnums[3] {GPU_MODULATE, GPU_ADD, GPU_REPLACE};
 
-    // switch(component){
-    //     case COMPONENT_ALPHA:
-    //         C3D_TexEnvFunc(this->env, C3D_Alpha, opEnums[op]);
-    //     break;
-    //     default:
-    //         C3D_TexEnvFunc(this->env, C3D_RGB, opEnums[op]);
-    //     break;
-    // }
-    // C3D_DirtyTexEnv(this->env);
-    C3D_TexEnvFunc(this->env, C3D_Both, GPU_REPLACE);
-    C3D_DirtyTexEnv(this->env);
+    switch(component){
+        case COMPONENT_ALPHA:
+            this->alphaFunc = opEnums[op];
+        break;
+        default:
+            this->colorFunc = opEnums[op];
+        break;
+    }
 }
 
 void GfxCitro3d::SetFogColor(ZunColor color){
@@ -149,15 +200,17 @@ void GfxCitro3d::SetFogColor(ZunColor color){
 
 void GfxCitro3d::SetTextureFactor(ZunColor factor){
     // // The original code has this bit shifting code so i'll keep it in, I'm not exactly sure why the factor must be bitshifted.
-    // u8 tfactorColor[4] = {((factor >> 16) & 0xFF), ((factor >> 8) & 0xFF),(factor & 0xFF), ((factor >> 24) & 0xFF)};
+    u8 tfactorColor[4] = {factor.bytes.r,factor.bytes.g,factor.bytes.b,factor.bytes.a};
 
-    // u32 color;
-    // std::memcpy(&color, tfactorColor, sizeof(color));
+    printf("Texture factor (%i,%i,%i,%i)\n", tfactorColor[0], tfactorColor[1], tfactorColor[2], tfactorColor[3]);
 
-    // C3D_TexEnvColor(this->env, color);
+    u32 color;
+    std::memcpy(&color, tfactorColor, sizeof(color));
 
-    // // We must specify that the texture state has been modified
-    // C3D_DirtyTexEnv(this->env);
+    C3D_TexEnvColor(this->env, color);
+
+    // We must specify that the texture state has been modified
+    C3D_DirtyTexEnv(this->env);
 }
 
 void GfxCitro3d::SetTransformMatrix(TransformMatrix type, const ZunMatrix &matrix){
@@ -334,7 +387,20 @@ void GfxCitro3d::SetDepthFunc(DepthFunc func){
 }
 
 void GfxCitro3d::SetTextureArg(TextureArg arg){
-
+    switch (arg)
+    {
+    case TEX_ARG_DIFFUSE:
+        this->TexSrc = GPU_PRIMARY_COLOR;
+        break;
+    case TEX_ARG_TEXTURE:
+        this->TexSrc = GPU_TEXTURE0;
+        break;
+    case TEX_ARG_TFACTOR:
+        this->TexSrc = GPU_CONSTANT;
+        break;
+    default:
+        break;
+    }
 }
 
 void GfxCitro3d::SetClearDepth(f32 depth){
@@ -346,7 +412,7 @@ void GfxCitro3d::SetClearColor(ZunColor color){
 }
 
 void GfxCitro3d::SetAlphaTestRef(u8 ref){
-
+    C3D_AlphaTest(true, GPU_GEQUAL, ref);
 }
 
 void GfxCitro3d::Clear(u32 clearBits){
@@ -411,7 +477,7 @@ void GfxCitro3d::BindTexture(GfxTextureHandle handle){
     if (!this->textures3ds[handle.id])
         return;
     this->boundTexture3ds = this->textures3ds[handle.id].get();
-    C3D_TexBind(0, &this->boundTexture3ds->texObject);
+    //C3D_TexBind(0, &this->boundTexture3ds->texObject);
 }
 
 void GfxCitro3d::DeleteTexture(GfxTextureHandle handle){
@@ -598,18 +664,25 @@ void GfxCitro3d::SetTextureImage(u32 width, u32 height, PixelFormat fmt, PixelDa
             textureFormat
         );
 
-        printf("Uploading texture\n");
+        //printf("Uploading texture\n");
 
         C3D_TexDelete(&this->boundTexture3ds->texObject);
 
-        C3D_TexInitMipmap(&this->boundTexture3ds->texObject, paddedwidth, paddedheight, textureFormat);
+        C3D_TexInit(&this->boundTexture3ds->texObject, paddedwidth, paddedheight, textureFormat);
         C3D_TexSetFilter(&this->boundTexture3ds->texObject, GPU_LINEAR, GPU_LINEAR);
-        C3D_TexSetFilterMipmap(&this->boundTexture3ds->texObject,GPU_LINEAR);
-        C3D_TexSetWrap(&this->boundTexture3ds->texObject, GPU_REPEAT, GPU_REPEAT);
+        //C3D_TexSetWrap(&this->boundTexture3ds->texObject, GPU_REPEAT, GPU_REPEAT);
 
         C3D_TexUpload(&this->boundTexture3ds->texObject, swizzled.data());
-        C3D_TexGenerateMipmap(&this->boundTexture3ds->texObject, GPU_TEXFACE_2D);
         C3D_TexFlush(&this->boundTexture3ds->texObject);
+
+        // C3D_TexInitMipmap(&this->boundTexture3ds->texObject, paddedwidth, paddedheight, textureFormat);
+        // C3D_TexSetFilter(&this->boundTexture3ds->texObject, GPU_LINEAR, GPU_LINEAR);
+        // C3D_TexSetFilterMipmap(&this->boundTexture3ds->texObject,GPU_LINEAR);
+        // C3D_TexSetWrap(&this->boundTexture3ds->texObject, GPU_REPEAT, GPU_REPEAT);
+
+        // C3D_TexUpload(&this->boundTexture3ds->texObject, swizzled.data());
+        // C3D_TexGenerateMipmap(&this->boundTexture3ds->texObject, GPU_TEXFACE_2D);
+        // C3D_TexFlush(&this->boundTexture3ds->texObject);
     }
 }
 
@@ -622,65 +695,41 @@ void GfxCitro3d::ReadPixels(i32 x, i32 y, i32 width, i32 height, void *pixels){
 }
 
 void GfxCitro3d::DrawPrimitive(PrimitiveType type, i32 startVertex, i32 primitiveCount){
-    //printf("DRAW");
+    printf("DRAW");
 }
 
 void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const void *vertexData, i32 vertexStride){
-    //printf("DRAW\n");
-
-    // Mtx_Identity(&this->modelMatrix);
-    // Mtx_Identity(&this->viewMatrix);
-    // Mtx_Identity(&this->textureMatrixMatrix);
-
-    //Mtx_OrthoTilt(&this->projectionMatrix, 0.0f, 400.0f, 240.0f/this->scaley, 0.0f, 0.0f, 1.0f, true);
-
-    C3D_SetBufInfo(this->vertexBufferInfo);
-    C3D_SetAttrInfo(this->attrInfo);
-
-    GPU_Primitive_t C3DPrim;
+    GPU_Primitive_t C3DPrim = GPU_TRIANGLES;
+    this->useTexCoord = false;
+    this->useScreenSpace = false;
     bool useRhw = false;
     i32 count = 0;
 
-    switch (type)
+    if (type == PRIM_TRIANGLES)
     {
-    case PRIM_TRIANGLES:
-        C3DPrim = GPU_TRIANGLES;
         count = primitiveCount * 3;
-        //printf("TRIANGLE\n");
-        break;
-    case PRIM_TRIANGLE_STRIP:
-        C3DPrim = GPU_TRIANGLE_STRIP;
-        count = primitiveCount + 2;
-        //printf("TRIANGE STRIP\n");
-        break;
-    case PRIM_TRIANGLE_FAN:
-        C3DPrim = GPU_TRIANGLE_FAN;
-        count = primitiveCount + 2;
-        break;
+        C3DPrim = GPU_TRIANGLES;
     }
-
-    C3D_TexEnvSrc(
-        this->env,
-        C3D_Both,
-        GPU_TEXTURE0,
-        GPU_CONSTANT,
-        GPU_CONSTANT
-    );
-
-    C3D_TexEnvFunc(
-        this->env,
-        C3D_Both,
-        GPU_REPLACE
-    );
+    else if (type == PRIM_TRIANGLE_STRIP)
+    {
+        count = primitiveCount + 2;
+        C3DPrim = GPU_TRIANGLE_STRIP;
+    }
+    else if (type == PRIM_TRIANGLE_FAN)
+    {
+        count = primitiveCount + 2;
+        C3DPrim = GPU_TRIANGLE_FAN;
+    }
 
     C3D_TexBind(0, &this->boundTexture3ds->texObject);
 
-    C3D_DirtyTexEnv(this->env);
+    // C3D_DirtyTexEnv(this->env);
     switch(vertexStride){
         case sizeof(VertexTex1DiffuseXyzrhw):
             useRhw = true;
             this->useScreenSpace = true;
             memset(&projectionMatrix, 0, sizeof(projectionMatrix));
+            Mtx_Identity(&this->projectionMatrix);
             Mtx_OrthoTilt(&this->projectionMatrix, this->viewport3ds[0], this->viewport3ds[0] + this->viewport3ds[2], this->viewport3ds[1] + this->viewport3ds[3], this->viewport3ds[1], 0.0f, 1.0f, true);
             this->useTexCoord = true;
             break;
@@ -692,39 +741,25 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
         case sizeof(VertexDiffuseXyzrhw):
             useRhw = true;
             this->useScreenSpace = true;
-            this->useTexCoord = false;
+            memset(&projectionMatrix, 0, sizeof(projectionMatrix));
             Mtx_Identity(&this->projectionMatrix);
-            Mtx_OrthoTilt(&this->projectionMatrix, this->viewport3ds[0], this->viewport3ds[1] + this->viewport3ds[3], this->viewport3ds[0] + this->viewport3ds[2], this->viewport3ds[1], 0.0f, 1.0f, true);            
+            Mtx_OrthoTilt(&this->projectionMatrix, this->viewport3ds[0], this->viewport3ds[0] + this->viewport3ds[2], this->viewport3ds[1] + this->viewport3ds[3], this->viewport3ds[1], 0.0f, 1.0f, true);            
             this->useTexCoord = false;
             break;
     }
 
-    if(this->first_draw){
-
-        float slider = osGet3DSliderState();
-
-        // if(slider > 0.0f){
-        //     this->Enable3d(true);
-        // }else{
-        //     this->Enable3d(false);
-        // }
-
-        // game engine is not calling clear between every frame so I must manually clear the previous frame
-        C3D_RenderTargetClear(
-            this->leftTarget,
-            C3D_CLEAR_ALL,
-            0x000000FF, // background color
-            0
-        );
-
-        C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
-
-        this->first_draw = false;
-        this->vertexWriteOffset = 0;
-        this->vertexCount = 0;
+    if(!this->useTexCoord){
+        C3D_TexEnvSrc(this->env, C3D_Both, this->TexSrc, GPU_CONSTANT, GPU_CONSTANT);
+        C3D_TexEnvFunc(this->env, C3D_Both, GPU_REPLACE);
+    }else{
+        C3D_TexEnvSrc(this->env, C3D_Both, GPU_TEXTURE0, this->TexSrc, GPU_CONSTANT);
+        C3D_TexEnvFunc(this->env, C3D_RGB, this->colorFunc);
+        C3D_TexEnvFunc(this->env, C3D_Alpha, this->alphaFunc);
     }
 
-    if((this->vertexCount + count) >= MAX_VERTICES){
+    C3D_DirtyTexEnv(this->env);
+
+    if((this->vertexWriteOffset + count) >= MAX_VERTICES){
         //g_GameErrorContext.Log("Vertex buffer is full, skipping draw\n");
         return;
     }
@@ -733,29 +768,38 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
 
     const u8* base_pos = (const u8*)(vertexData);
     const u8* base_tex;
+    const u8* base_diffuse;
+    int position_values = 3;
     if(useRhw){
-        base_tex = (const u8*)(vertexData) + 4 * sizeof(f32) + 4;
+        position_values = 4;
+        base_tex = (const u8*)(vertexData) + 4*sizeof(f32)+ 4;
+        base_diffuse = (const u8*)(vertexData) + 4*sizeof(f32);
     }else{
-        base_tex = (const u8*)(vertexData) + 3 * sizeof(f32) + 4;
+        base_tex = (const u8*)(vertexData) + 3*sizeof(f32) + 4;
+        base_diffuse = (const u8*)(vertexData) + 3*sizeof(f32);
     }
-    //const u8* base_diffuse = (const u8*)();
 
     for(int i = 0; i < count; i++){
         if(this->useTexCoord){
             const u8* vertex_pos = base_pos + i * vertexStride;
-            std::memcpy(&this->vertexBuffer[firstVertex+i].x, vertex_pos, 3*sizeof(f32));
+            std::memcpy(&this->vertexBuffer[firstVertex+i].x, vertex_pos, position_values*sizeof(f32));
 
             const u8* vertex_tex = base_tex + i * vertexStride;
             std::memcpy(&this->vertexBuffer[firstVertex+i].u, vertex_tex, 2*sizeof(f32));
-            this->vertexBuffer[firstVertex+i].r = 255;
-            this->vertexBuffer[firstVertex+i].g = 255;
-            this->vertexBuffer[firstVertex+i].b = 255;
-            this->vertexBuffer[firstVertex+i].a = 255; 
 
-            //printf("(%f,%f,%f, %f, %f)\n", this->vertexBuffer[firstVertex+i].x,this->vertexBuffer[firstVertex+i].y,this->vertexBuffer[firstVertex+i].z, this->vertexBuffer[firstVertex+i].u, this->vertexBuffer[firstVertex+i].v);
+            const u8* vertex_diffuse = base_diffuse + i * vertexStride;
+            std::memcpy(&this->vertexBuffer[firstVertex+i].r, vertex_diffuse, 4*sizeof(u8));
         }else{
-            return;
+            const u8* vertex_pos = base_pos + i * vertexStride;
+            std::memcpy(&this->vertexBuffer[firstVertex+i].x, vertex_pos, position_values*sizeof(f32));
+
+            vertexBuffer[firstVertex+i].u = 0.0f;
+            vertexBuffer[firstVertex+i].v = 0.0f;
+
+            const u8* vertex_diffuse = base_diffuse + i * vertexStride;
+            std::memcpy(&this->vertexBuffer[firstVertex+i].r, vertex_diffuse, 4*sizeof(u8));
         }
+        //printf("(%f,%f,%f)\n", this->vertexBuffer[firstVertex+i].x,this->vertexBuffer[firstVertex+i].y,this->vertexBuffer[firstVertex+i].z);
     }
 
     this->vertexWriteOffset += count;
@@ -772,6 +816,26 @@ void GfxCitro3d::DrawPrimitiveUP(PrimitiveType type, i32 primitiveCount, const v
 
 void GfxCitro3d::SwapBuffers(){
     //printf("SWAP\n");
-    this->first_draw = true;
+    //printf("buf usage %f\n",(float)this->vertexWriteOffset/MAX_VERTICES);
     C3D_FrameEnd(0);
+
+    float slider = osGet3DSliderState();
+
+    // if(slider > 0.0f){
+    //     this->Enable3d(true);
+    // }else{
+    //     this->Enable3d(false);
+    // }
+
+    // game engine is not calling clear between every frame so I must manually clear the previous frame
+    C3D_FrameBegin(C3D_FRAME_SYNCDRAW);
+    C3D_RenderTargetClear(
+        this->leftTarget,
+        C3D_CLEAR_ALL,
+        0x000000FF, // background color
+        0
+    );
+
+    this->first_draw = false;
+    this->vertexWriteOffset = 0;
 }

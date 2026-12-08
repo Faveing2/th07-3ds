@@ -19,7 +19,7 @@
 .out outclr color
 
 .proc main
-    mov outclr, diffuse
+    mul outclr, rgba8_to_float, diffuse
     ifu isScreenSpace
         ; The original shader has some interesting code to convert the x,y position based on the viewport, for now I'm gonna ignore that
         mov r1.xyz, position

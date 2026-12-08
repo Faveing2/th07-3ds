@@ -45,6 +45,7 @@ int main(int argc, char *argv[])
     }
 
     g_Supervisor.vsyncDisabled = 1;
+    g_Supervisor.cfg.noVertexBuffers = 1;
 
     g_GameErrorContext.Log("Config loaded");
 
